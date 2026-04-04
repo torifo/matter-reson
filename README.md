@@ -59,6 +59,7 @@ matter-reson/
 └── docker-compose.prod.yml  # VPS 本番用
 ```
 
+<!--
 ---
 
 ## Local Development / ローカル開発
@@ -160,3 +161,4 @@ vi .env.production  # DB_PASSWORD, VIRTUAL_HOST を設定
 |-------|-------------|
 | `ghcr.io/torifo/matter-reson-web` | フロントエンド (nginx) |
 | `ghcr.io/torifo/matter-reson-api` | バックエンド (Go) |
+-->
