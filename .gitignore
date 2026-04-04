@@ -1,0 +1,23 @@
+# Claude Code ワークスペース
+.claude/
+
+# 環境変数（シークレット）
+.env
+.env.production
+.env.local
+.env.*.local
+
+# デプロイ履歴（ローカルのみ）
+.deploy-history/
+
+# フロントエンド
+frontend/node_modules/
+frontend/dist/
+
+# Go バックエンド
+backend/server
+backend/tmp/
+
+# OS
+.DS_Store
+Thumbs.db
