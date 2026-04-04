@@ -1,0 +1,67 @@
+# 本番環境用 (VPS)
+# 使用方法: docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+
+services:
+  web:
+    image: ghcr.io/torifo/matter-reson-web:latest
+    container_name: matter-reson-web
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      - VIRTUAL_HOST=${VIRTUAL_HOST:-matter-reson.opus.riumu.net}
+      - VIRTUAL_PORT=80
+      - LETSENCRYPT_HOST=${VIRTUAL_HOST:-matter-reson.opus.riumu.net}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+    depends_on:
+      - api
+    networks:
+      - global-proxy-network
+      - internal
+
+  api:
+    image: ghcr.io/torifo/matter-reson-api:latest
+    container_name: matter-reson-api
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      - DATABASE_URL=postgres://matter_reson:${DB_PASSWORD}@db:5432/matter_reson_production?sslmode=disable
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=8080
+      - CORS_ORIGIN=https://${VIRTUAL_HOST:-matter-reson.opus.riumu.net}
+      - AD_NETWORK_DOMAINS=${AD_NETWORK_DOMAINS:-}
+      - AI_MODERATION_API_URL=${AI_MODERATION_API_URL:-}
+      - AI_MODERATION_API_KEY=${AI_MODERATION_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+
+  db:
+    image: postgres:16-alpine
+    container_name: matter-reson-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: matter_reson
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: matter_reson_production
+    volumes:
+      - matter_reson_pgdata_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matter_reson -d matter_reson_production"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+volumes:
+  matter_reson_pgdata_prod:
+
+networks:
+  global-proxy-network:
+    external: true
+  internal:
+    driver: bridge

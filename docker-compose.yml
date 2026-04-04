@@ -1,0 +1,27 @@
+# ローカル開発用 — DBコンテナのみ
+# バックエンド: go run ./cmd/server
+# フロントエンド: npm run dev
+#
+# 使用方法: docker compose up -d
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: matter-reson-db
+    environment:
+      POSTGRES_USER: matter_reson
+      POSTGRES_PASSWORD: matter_reson
+      POSTGRES_DB: matter_reson_development
+    ports:
+      - "54322:5432"
+    volumes:
+      - matter_reson_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matter_reson -d matter_reson_development"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  matter_reson_pgdata:
