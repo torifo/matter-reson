@@ -1,6 +1,9 @@
 # Claude Code ワークスペース
 .claude/
 
+# Kiro SDD仕様書（ローカル開発ツール）
+.kiro/
+
 # 環境変数（シークレット）
 .env
 .env.production

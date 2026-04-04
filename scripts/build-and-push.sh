@@ -1,6 +1,8 @@
 #!/bin/bash
 # Matter-Reson — Docker イメージ ビルド & プッシュ
-# 使用方法: ./scripts/build-and-push.sh [web|api|all] [version]
+# WSL Ubuntu のネイティブFS (/home/toriforiumu/matter-reson) で実行すること
+#
+# 使用方法: ./scripts/build-and-push.sh [web|api|all] [semver]
 #   例: ./scripts/build-and-push.sh all v0.1.0
 #   例: ./scripts/build-and-push.sh web
 
@@ -17,15 +19,12 @@ NC='\033[0m'
 REGISTRY="ghcr.io/torifo"
 WEB_IMAGE="matter-reson-web"
 API_IMAGE="matter-reson-api"
-
-# WSL2高速化: Linux側ファイルシステムでビルド
-LINUX_BUILD_DIR="$HOME/matter-reson-build"
-CURRENT_DIR=$(pwd)
+BUILD_ROOT=$(pwd)
 
 # ── タグ生成 ──────────────────────────────────────────────────
 DATETIME=$(date +%Y%m%d-%H%M)
 GIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo "nogit")
-SEMVER=${2:-}  # 第2引数でセマンティックバージョンを指定
+SEMVER=${2:-}
 
 TARGET=${1:-all}
 
@@ -35,6 +34,15 @@ echo -e "${BLUE}Datetime: ${DATETIME}${NC}"
 echo -e "${BLUE}Git SHA:  ${GIT_SHA}${NC}"
 [[ -n "$SEMVER" ]] && echo -e "${BLUE}Semver:   ${SEMVER}${NC}"
 echo ""
+
+# Windows mount 上での実行を警告
+if [[ "${BUILD_ROOT}" == /mnt/* ]]; then
+    echo -e "${RED}警告: Windows FSマウント上で実行されています${NC}"
+    echo -e "${YELLOW}WSL側のパスで実行してください: /home/toriforiumu/matter-reson${NC}"
+    read -p "このまま続行しますか? (y/n): " -n 1 -r
+    echo
+    [[ ! $REPLY =~ ^[Yy]$ ]] && exit 1
+fi
 
 # ── ghcr.io 認証確認 ──────────────────────────────────────────
 if ! grep -q "ghcr.io" ~/.docker/config.json 2>/dev/null; then
@@ -48,23 +56,6 @@ if ! grep -q "ghcr.io" ~/.docker/config.json 2>/dev/null; then
 else
     echo -e "${GREEN}✓ ghcr.io 認証済み${NC}"
 fi
-
-# ── WSL2最適化: Windows mountの場合はLinux FSへrsync ─────────
-sync_to_linux() {
-    if [[ $(pwd) == /mnt/* ]]; then
-        echo -e "${YELLOW}WSL2 Windows mount 検出 → Linux FSへrsync中...${NC}"
-        mkdir -p "${LINUX_BUILD_DIR}"
-        rsync -a --delete \
-            --exclude='.git' \
-            --exclude='frontend/node_modules' \
-            --exclude='backend/tmp' \
-            "${CURRENT_DIR}/" "${LINUX_BUILD_DIR}/"
-        echo -e "${GREEN}✓ rsync完了: ${LINUX_BUILD_DIR}${NC}"
-        BUILD_ROOT="${LINUX_BUILD_DIR}"
-    else
-        BUILD_ROOT="${CURRENT_DIR}"
-    fi
-}
 
 # ── タグリスト生成 ────────────────────────────────────────────
 make_tags() {
@@ -121,8 +112,6 @@ build_api() {
 }
 
 # ── メイン ────────────────────────────────────────────────────
-sync_to_linux
-
 case $TARGET in
     web)
         build_web
