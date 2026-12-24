@@ -108,7 +108,6 @@ cd frontend && npm test
 ### ビルド & ghcr.io プッシュ
 
 ```bash
-cd /home/toriforiumu/matter-reson
 git pull
 
 # ghcr.io ログイン（初回のみ）
