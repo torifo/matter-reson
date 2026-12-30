@@ -161,3 +161,9 @@ vi .env.production  # DB_PASSWORD, VIRTUAL_HOST を設定
 | `ghcr.io/torifo/matter-reson-web` | フロントエンド (nginx) |
 | `ghcr.io/torifo/matter-reson-api` | バックエンド (Go) |
 -->
+
+## ライセンス
+
+© 2026 torifo. All rights reserved.
+
+無断での利用・改変・再配布はできません。

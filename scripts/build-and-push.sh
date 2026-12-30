@@ -1,6 +1,6 @@
 #!/bin/bash
 # Matter-Reson — Docker イメージ ビルド & プッシュ
-# WSL Ubuntu のネイティブFS (/home/toriforiumu/matter-reson) で実行すること
+# WSL Ubuntu のネイティブFS (~/matter-reson) で実行すること
 #
 # 使用方法: ./scripts/build-and-push.sh [web|api|all] [semver]
 #   例: ./scripts/build-and-push.sh all v0.1.0
@@ -38,7 +38,7 @@ echo ""
 # Windows mount 上での実行を警告
 if [[ "${BUILD_ROOT}" == /mnt/* ]]; then
     echo -e "${RED}警告: Windows FSマウント上で実行されています${NC}"
-    echo -e "${YELLOW}WSL側のパスで実行してください: /home/toriforiumu/matter-reson${NC}"
+    echo -e "${YELLOW}WSL側のパスで実行してください: ~/matter-reson${NC}"
     read -p "このまま続行しますか? (y/n): " -n 1 -r
     echo
     [[ ! $REPLY =~ ^[Yy]$ ]] && exit 1
